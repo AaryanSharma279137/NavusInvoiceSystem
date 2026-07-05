@@ -1,0 +1,668 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Navus IT Services — Proposal Composer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#0d0d0d;
+    --paper:#ffffff;
+    --muted:#7a7a7a;
+    --faint:#b3b3b3;
+    --line:#e4e4e4;
+    --fill:#f6f6f6;
+    --receipt:#fffdf6;
+    --receipt-line:#d8d5c8;
+    --accent:#0d0d0d;
+    --good:#1c7a3f;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter',sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .app{max-width:1180px;margin:0 auto;padding:28px 24px 120px;}
+
+  /* ---------- Topbar ---------- */
+  .topbar{display:flex;align-items:center;justify-content:space-between;padding-bottom:22px;border-bottom:1px solid var(--line);margin-bottom:26px;}
+  .brand{display:flex;align-items:center;gap:12px;}
+  .brand-mark{
+    width:40px;height:40px;border-radius:10px;background:var(--ink);color:#fff;
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;
+  }
+  .brand-name{font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;letter-spacing:.2px;}
+  .brand-sub{font-size:12px;color:var(--muted);margin-top:1px;}
+  .tag{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);border:1px solid var(--line);padding:5px 10px;border-radius:100px;}
+
+  /* ---------- Mail meta ---------- */
+  .mail-meta{
+    display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1.4fr;gap:14px;margin-bottom:28px;
+  }
+  .field label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .field input{
+    width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;font-size:14px;
+    font-family:'Inter',sans-serif;color:var(--ink);background:#fff;transition:border-color .15s ease;
+  }
+  .field input:focus{outline:none;border-color:var(--ink);}
+  .field input::placeholder{color:var(--faint);}
+
+  /* ---------- Layout ---------- */
+  .layout{display:grid;grid-template-columns:1.15fr 0.85fr;gap:26px;align-items:start;}
+  @media (max-width:860px){.layout{grid-template-columns:1fr;} .mail-meta{grid-template-columns:1fr 1fr;}}
+
+  /* ---------- Service cards ---------- */
+  .services{display:flex;flex-direction:column;gap:10px;}
+  .service-card{border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;background:#fff;}
+  .service-head{
+    width:100%;display:flex;align-items:center;gap:12px;padding:14px 16px;background:#fff;border:none;cursor:pointer;text-align:left;
+  }
+  .service-head:hover{background:var(--fill);}
+  .service-check{width:17px;height:17px;accent-color:var(--ink);cursor:pointer;flex:none;}
+  .service-num{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--faint);width:20px;flex:none;}
+  .service-name{font-family:'Space Grotesk',sans-serif;font-weight:600;font-size:14.5px;flex:1;}
+  .service-total{font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--muted);}
+  .service-total.active{color:var(--ink);font-weight:600;}
+  .chevron{font-size:13px;color:var(--faint);transition:transform .3s ease;flex:none;}
+  .service-card.open .chevron{transform:rotate(180deg);}
+
+  .service-body-outer{display:grid;grid-template-rows:0fr;transition:grid-template-rows .32s ease;}
+  .service-card.open .service-body-outer{grid-template-rows:1fr;}
+  .service-body{min-height:0;overflow:hidden;}
+  .service-body-inner{padding:6px 16px 18px;border-top:1px solid var(--line);padding-top:14px;}
+
+  .row{display:grid;grid-template-columns:1fr 110px 130px;gap:10px;align-items:center;margin-bottom:9px;}
+  .row.two-col{grid-template-columns:1fr 130px;}
+  .row label{font-size:13px;color:#333;}
+  .row label small{display:block;font-size:11px;color:var(--faint);font-weight:400;margin-top:1px;}
+  .row input[type=number],.row input[type=text]{
+    border:1px solid var(--line);border-radius:7px;padding:8px 10px;font-size:13.5px;font-family:'IBM Plex Mono',monospace;
+    width:100%;color:var(--ink);
+  }
+  .row input:focus{outline:none;border-color:var(--ink);}
+  .row input::placeholder{color:var(--faint);font-family:'Inter',sans-serif;}
+  .rupee-wrap{position:relative;}
+  .rupee-wrap input{padding-left:22px;}
+  .rupee-sym{position:absolute;left:9px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--faint);font-family:'IBM Plex Mono',monospace;}
+
+  .sub-heading{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;margin:14px 0 8px;}
+  .sub-heading:first-child{margin-top:0;}
+
+  .divider-sm{height:1px;background:var(--line);margin:14px 0;}
+
+  .entry-block{border:1px dashed var(--line);border-radius:8px;padding:12px;margin-bottom:10px;position:relative;}
+  .entry-remove{
+    position:absolute;top:8px;right:8px;border:none;background:none;color:var(--faint);cursor:pointer;font-size:15px;line-height:1;
+  }
+  .entry-remove:hover{color:var(--ink);}
+  .entry-label{font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--muted);margin-bottom:8px;}
+  .add-btn{
+    display:inline-flex;align-items:center;gap:6px;border:1px dashed var(--faint);background:none;color:var(--muted);
+    font-size:12.5px;padding:8px 12px;border-radius:7px;cursor:pointer;font-weight:500;
+  }
+  .add-btn:hover{border-color:var(--ink);color:var(--ink);}
+
+  .total-line{display:flex;justify-content:space-between;align-items:center;margin-top:10px;padding-top:10px;border-top:1px solid var(--line);}
+  .total-line span:first-child{font-size:12.5px;color:var(--muted);font-weight:500;}
+  .total-line .amt{font-family:'IBM Plex Mono',monospace;font-size:14px;font-weight:600;}
+  .total-line.editable .amt-input{
+    width:130px;text-align:right;border:1px solid var(--line);border-radius:7px;padding:6px 8px;font-family:'IBM Plex Mono',monospace;font-size:13.5px;
+  }
+  .override-note{font-size:10.5px;color:var(--faint);margin-top:4px;text-align:right;}
+
+  .check-row{display:flex;align-items:center;gap:10px;margin-bottom:9px;}
+  .check-row input[type=checkbox]{width:16px;height:16px;accent-color:var(--ink);flex:none;}
+  .check-row label{font-size:13px;flex:1;}
+
+  /* ---------- Receipt preview ---------- */
+  .receipt-wrap{position:sticky;top:24px;}
+  .receipt-title{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600;margin-bottom:10px;}
+  .receipt{
+    background:var(--receipt);
+    border:1px solid var(--receipt-line);
+    border-radius:2px;
+    padding:22px 22px 26px;
+    font-family:'IBM Plex Mono',monospace;
+    font-size:12.3px;
+    line-height:1.65;
+    color:#1a1a1a;
+    white-space:pre-wrap;
+    max-height:640px;
+    overflow-y:auto;
+    box-shadow:0 1px 0 var(--receipt-line), 0 14px 30px -18px rgba(0,0,0,0.35);
+    position:relative;
+  }
+  .receipt::before, .receipt::after{
+    content:"";position:absolute;left:0;right:0;height:8px;
+    background-image:radial-gradient(circle at 6px 4px, transparent 4px, var(--paper) 4.2px);
+    background-size:12px 8px;
+  }
+  .receipt::before{top:-8px;background-position:0 -4px;}
+  .receipt::after{bottom:-8px;transform:rotate(180deg);}
+  .receipt strong{font-weight:600;}
+
+  /* ---------- Send button ---------- */
+  .send-btn{
+    position:fixed;bottom:28px;right:32px;
+    background:var(--ink);color:#fff;border:none;border-radius:100px;
+    padding:15px 26px;font-size:14.5px;font-weight:600;font-family:'Inter',sans-serif;
+    display:flex;align-items:center;gap:8px;cursor:pointer;
+    box-shadow:0 10px 24px -8px rgba(0,0,0,0.45);
+    animation:float 3s ease-in-out infinite;
+    z-index:50;
+  }
+  .send-btn:hover{background:#000;}
+  .send-btn svg{width:16px;height:16px;}
+  @keyframes float{
+    0%,100%{transform:translateY(0);}
+    50%{transform:translateY(-6px);}
+  }
+  @media (prefers-reduced-motion: reduce){
+    .send-btn{animation:none;}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-mark">N</div>
+      <div>
+        <div class="brand-name">Navus IT Services</div>
+        <div class="brand-sub">Proposal &amp; Invoice Composer</div>
+      </div>
+    </div>
+    <div class="tag" id="grandTotalTag">Total ₹0</div>
+  </div>
+
+  <div class="mail-meta">
+    <div class="field">
+      <label for="toEmail">To</label>
+      <input type="email" id="toEmail" placeholder="client@example.com">
+    </div>
+    <div class="field">
+      <label for="subjectInput">Subject</label>
+      <input type="text" id="subjectInput" placeholder="Scope of Work &amp; Pricing – Navus IT Services" value="Scope of Work &amp; Pricing – Navus IT Services">
+    </div>
+    <div class="field">
+      <label for="senderName">Signed by</label>
+      <input type="text" id="senderName" value="Megha">
+    </div>
+    <div class="field">
+      <label for="paymentLink">Invoice &amp; Payment Link</label>
+      <input type="text" id="paymentLink" value="https://rzp.io/rzp/PpI0vH8G">
+    </div>
+  </div>
+
+  <div class="layout">
+    <div class="services" id="servicesList"></div>
+
+    <aside class="receipt-wrap">
+      <div class="receipt-title">Live Preview — Email Body</div>
+      <div class="receipt" id="receiptPreview"></div>
+    </aside>
+  </div>
+
+  <button class="send-btn" id="sendBtn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16v16H4z" stroke="none"/><path d="M22 6l-10 7L2 6"/><rect x="2" y="4" width="20" height="16" rx="2"/></svg>
+    Send Mail
+  </button>
+
+</div>
+
+<script>
+/* ---------------------------------------------------------
+   STATE
+--------------------------------------------------------- */
+const state = {
+  meta: { to:'', subject:'', sender:'Megha', paymentLink:'https://rzp.io/rzp/PpI0vH8G' },
+  infographics: { enabled:false, asins:3, imagesPerAsin:5, price:150 },
+  aplus: { enabled:false, normal:{qty:1,price:0}, premium:{qty:1,price:0} },
+  brandStory: { enabled:false, banner:{qty:0,price:0}, tile:{qty:0,price:0} },
+  brandStore: { enabled:false, entries:[ { banner:{qty:0,price:0}, tile:{qty:0,price:0} } ], overrideTotal:null },
+  mockup: { enabled:false, mock:{qty:0,price:0}, label:{qty:0,price:0} },
+  video: { enabled:false,
+    brandStoreVideo:{checked:false, price:0},
+    aplusPremiumVideo:{checked:false, price:0},
+    normalVideo:{checked:false, price:2000}
+  }
+};
+
+const fmt = n => '₹' + Math.round(n||0).toLocaleString('en-IN');
+
+/* ---------------------------------------------------------
+   CALCULATIONS
+--------------------------------------------------------- */
+function calcInfographics(){
+  const s = state.infographics;
+  return (s.asins||0) * (s.imagesPerAsin||0) * (s.price||0);
+}
+function calcAplus(){
+  const s = state.aplus;
+  return (s.normal.qty||0)*(s.normal.price||0) + (s.premium.qty||0)*(s.premium.price||0);
+}
+function calcBrandStory(){
+  const s = state.brandStory;
+  return (s.banner.qty||0)*(s.banner.price||0) + (s.tile.qty||0)*(s.tile.price||0);
+}
+function calcBrandStoreEntry(e){
+  return (e.banner.qty||0)*(e.banner.price||0) + (e.tile.qty||0)*(e.tile.price||0);
+}
+function calcBrandStoreComputed(){
+  return state.brandStore.entries.reduce((sum,e)=>sum+calcBrandStoreEntry(e),0);
+}
+function calcBrandStore(){
+  const s = state.brandStore;
+  return s.overrideTotal!==null ? s.overrideTotal : calcBrandStoreComputed();
+}
+function calcMockup(){
+  const s = state.mockup;
+  return (s.mock.qty||0)*(s.mock.price||0) + (s.label.qty||0)*(s.label.price||0);
+}
+function calcVideo(){
+  const s = state.video;
+  let t = 0;
+  if(s.brandStoreVideo.checked) t += (s.brandStoreVideo.price||0);
+  if(s.aplusPremiumVideo.checked) t += (s.aplusPremiumVideo.price||0);
+  if(s.normalVideo.checked) t += (s.normalVideo.price||0);
+  return t;
+}
+
+function grandSubtotal(){
+  let t = 0;
+  if(state.infographics.enabled) t += calcInfographics();
+  if(state.aplus.enabled) t += calcAplus();
+  if(state.brandStory.enabled) t += calcBrandStory();
+  if(state.brandStore.enabled) t += calcBrandStore();
+  if(state.mockup.enabled) t += calcMockup();
+  if(state.video.enabled) t += calcVideo();
+  return t;
+}
+
+/* ---------------------------------------------------------
+   SERVICE CARD DEFINITIONS + RENDER
+--------------------------------------------------------- */
+const servicesList = document.getElementById('servicesList');
+
+function buildCardShell(id, num, name){
+  const card = document.createElement('div');
+  card.className = 'service-card';
+  card.dataset.service = id;
+  card.innerHTML = `
+    <button class="service-head" type="button">
+      <input type="checkbox" class="service-check" data-role="enable">
+      <span class="service-num">${num}</span>
+      <span class="service-name">${name}</span>
+      <span class="service-total" data-role="total">₹0</span>
+      <span class="chevron">⌄</span>
+    </button>
+    <div class="service-body-outer">
+      <div class="service-body">
+        <div class="service-body-inner" data-role="body"></div>
+      </div>
+    </div>
+  `;
+  const head = card.querySelector('.service-head');
+  const checkbox = card.querySelector('[data-role="enable"]');
+  head.addEventListener('click', (e)=>{
+    if(e.target === checkbox) return;
+    card.classList.toggle('open');
+  });
+  checkbox.addEventListener('click', (e)=> e.stopPropagation());
+  checkbox.addEventListener('change', ()=>{
+    getStateNode(id).enabled = checkbox.checked;
+    if(checkbox.checked && !card.classList.contains('open')) card.classList.add('open');
+    renderAll();
+  });
+  servicesList.appendChild(card);
+  return card;
+}
+
+function getStateNode(id){
+  return state[id];
+}
+
+/* ---- 1. Infographics ---- */
+const cardInfographics = buildCardShell('infographics','01','Infographics');
+cardInfographics.querySelector('[data-role="body"]').innerHTML = `
+  <div class="row">
+    <label>Number of ASINs</label>
+    <input type="number" min="0" id="inf-asins" value="3">
+    <div></div>
+  </div>
+  <div class="row">
+    <label>Images per ASIN</label>
+    <input type="number" min="0" id="inf-imgs" value="5">
+    <div></div>
+  </div>
+  <div class="row">
+    <label>Price per Image</label>
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="inf-price" placeholder="Enter price" value="150"></div>
+    <div></div>
+  </div>
+`;
+byId('inf-asins').oninput = e=>{ state.infographics.asins = +e.target.value; renderAll(); };
+byId('inf-imgs').oninput = e=>{ state.infographics.imagesPerAsin = +e.target.value; renderAll(); };
+byId('inf-price').oninput = e=>{ state.infographics.price = +e.target.value; renderAll(); };
+
+/* ---- 2. A+ Content ---- */
+const cardAplus = buildCardShell('aplus','02','A+ Content');
+cardAplus.querySelector('[data-role="body"]').innerHTML = `
+  <div class="sub-heading">Normal A+ Listing</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="ap-n-qty" placeholder="Enter number" value="1">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="ap-n-price" placeholder="Enter price"></div>
+  </div>
+  <div class="sub-heading">Premium A+ Listing</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="ap-p-qty" placeholder="Enter number" value="1">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="ap-p-price" placeholder="Enter price"></div>
+  </div>
+`;
+byId('ap-n-qty').oninput = e=>{ state.aplus.normal.qty = +e.target.value; renderAll(); };
+byId('ap-n-price').oninput = e=>{ state.aplus.normal.price = +e.target.value; renderAll(); };
+byId('ap-p-qty').oninput = e=>{ state.aplus.premium.qty = +e.target.value; renderAll(); };
+byId('ap-p-price').oninput = e=>{ state.aplus.premium.price = +e.target.value; renderAll(); };
+
+/* ---- 3. Brand Story ---- */
+const cardBrandStory = buildCardShell('brandStory','03','Brand Story');
+cardBrandStory.querySelector('[data-role="body"]').innerHTML = `
+  <div class="sub-heading">No. of Banner</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="bs-banner-qty" placeholder="Enter number" value="0">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="bs-banner-price" placeholder="Enter amount"></div>
+  </div>
+  <div class="sub-heading">No. of Tile</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="bs-tile-qty" placeholder="Enter number" value="0">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="bs-tile-price" placeholder="Enter amount"></div>
+  </div>
+`;
+byId('bs-banner-qty').oninput = e=>{ state.brandStory.banner.qty = +e.target.value; renderAll(); };
+byId('bs-banner-price').oninput = e=>{ state.brandStory.banner.price = +e.target.value; renderAll(); };
+byId('bs-tile-qty').oninput = e=>{ state.brandStory.tile.qty = +e.target.value; renderAll(); };
+byId('bs-tile-price').oninput = e=>{ state.brandStory.tile.price = +e.target.value; renderAll(); };
+
+/* ---- 4. Brand Store (repeatable) ---- */
+const cardBrandStore = buildCardShell('brandStore','04','Brand Store');
+const brandStoreBody = cardBrandStore.querySelector('[data-role="body"]');
+
+function renderBrandStoreEntries(){
+  const entries = state.brandStore.entries;
+  let html = '';
+  entries.forEach((e, i)=>{
+    html += `
+      <div class="entry-block" data-idx="${i}">
+        ${entries.length>1 ? `<button class="entry-remove" data-remove="${i}" type="button">✕</button>` : ''}
+        <div class="entry-label">Brand Store ${i+1}</div>
+        <div class="sub-heading" style="margin-top:0">No. of Banner</div>
+        <div class="row">
+          <label>Quantity</label>
+          <input type="number" min="0" placeholder="Enter number" data-path="banner.qty" data-idx="${i}" value="${e.banner.qty||''}">
+          <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" placeholder="Enter amount" data-path="banner.price" data-idx="${i}" value="${e.banner.price||''}"></div>
+        </div>
+        <div class="sub-heading">No. of Tile</div>
+        <div class="row">
+          <label>Quantity</label>
+          <input type="number" min="0" placeholder="Enter number" data-path="tile.qty" data-idx="${i}" value="${e.tile.qty||''}">
+          <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" placeholder="Enter amount" data-path="tile.price" data-idx="${i}" value="${e.tile.price||''}"></div>
+        </div>
+      </div>
+    `;
+  });
+  html += `<button class="add-btn" id="addBrandStore" type="button">＋ Add Brand Store</button>`;
+  html += `
+    <div class="total-line editable" style="margin-top:16px;">
+      <span>Total Brand Store</span>
+      <input type="text" class="amt-input" id="bs-total-override" placeholder="${fmt(calcBrandStoreComputed())}">
+    </div>
+    <div class="override-note">Leave blank to auto-total banners + tiles, or type an amount to override.</div>
+  `;
+  brandStoreBody.innerHTML = html;
+
+  entries.forEach((e,i)=>{
+    brandStoreBody.querySelectorAll(`[data-idx="${i}"][data-path]`).forEach(inp=>{
+      inp.addEventListener('input', ()=>{
+        const [group, field] = inp.dataset.path.split('.');
+        state.brandStore.entries[i][group][field] = +inp.value;
+        renderAll(true);
+      });
+    });
+    const rm = brandStoreBody.querySelector(`[data-remove="${i}"]`);
+    if(rm) rm.addEventListener('click', ()=>{
+      state.brandStore.entries.splice(i,1);
+      renderBrandStoreEntries();
+      renderAll();
+    });
+  });
+  byId('addBrandStore').addEventListener('click', ()=>{
+    state.brandStore.entries.push({ banner:{qty:0,price:0}, tile:{qty:0,price:0} });
+    renderBrandStoreEntries();
+    renderAll();
+  });
+  const overrideInput = byId('bs-total-override');
+  overrideInput.value = state.brandStore.overrideTotal!==null ? state.brandStore.overrideTotal : '';
+  overrideInput.addEventListener('input', ()=>{
+    state.brandStore.overrideTotal = overrideInput.value === '' ? null : +overrideInput.value;
+    renderAll(true);
+  });
+}
+renderBrandStoreEntries();
+
+/* ---- 5. Mockup & Labels ---- */
+const cardMockup = buildCardShell('mockup','05','Mockup &amp; Labels'.replace('&amp;','&'));
+cardMockup.querySelector('[data-role="body"]').innerHTML = `
+  <div class="sub-heading">No. of Mock</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="mk-mock-qty" placeholder="Enter number" value="0">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="mk-mock-price" placeholder="Enter amount"></div>
+  </div>
+  <div class="sub-heading">No. of Label</div>
+  <div class="row">
+    <label>Quantity</label>
+    <input type="number" min="0" id="mk-label-qty" placeholder="Enter number" value="0">
+    <div class="rupee-wrap"><span class="rupee-sym">₹</span><input type="number" min="0" id="mk-label-price" placeholder="Enter amount"></div>
+  </div>
+`;
+byId('mk-mock-qty').oninput = e=>{ state.mockup.mock.qty = +e.target.value; renderAll(); };
+byId('mk-mock-price').oninput = e=>{ state.mockup.mock.price = +e.target.value; renderAll(); };
+byId('mk-label-qty').oninput = e=>{ state.mockup.label.qty = +e.target.value; renderAll(); };
+byId('mk-label-price').oninput = e=>{ state.mockup.label.price = +e.target.value; renderAll(); };
+
+/* ---- 6. Video Services ---- */
+const cardVideo = buildCardShell('video','06','Video Services');
+cardVideo.querySelector('[data-role="body"]').innerHTML = `
+  <div class="check-row">
+    <input type="checkbox" id="vid-brandstore-chk">
+    <label for="vid-brandstore-chk">Brand Store Video</label>
+    <div class="rupee-wrap" style="width:130px"><span class="rupee-sym">₹</span><input type="number" min="0" id="vid-brandstore-price" placeholder="Enter price"></div>
+  </div>
+  <div class="check-row">
+    <input type="checkbox" id="vid-aplus-chk">
+    <label for="vid-aplus-chk">A+ Premium Listing Video Service</label>
+    <div class="rupee-wrap" style="width:130px"><span class="rupee-sym">₹</span><input type="number" min="0" id="vid-aplus-price" placeholder="Enter price"></div>
+  </div>
+  <div class="check-row">
+    <input type="checkbox" id="vid-normal-chk">
+    <label for="vid-normal-chk">Normal Listing Video Service</label>
+    <div class="rupee-wrap" style="width:130px"><span class="rupee-sym">₹</span><input type="number" min="0" id="vid-normal-price" value="2000"></div>
+  </div>
+`;
+byId('vid-brandstore-chk').onchange = e=>{ state.video.brandStoreVideo.checked = e.target.checked; renderAll(); };
+byId('vid-brandstore-price').oninput = e=>{ state.video.brandStoreVideo.price = +e.target.value; renderAll(); };
+byId('vid-aplus-chk').onchange = e=>{ state.video.aplusPremiumVideo.checked = e.target.checked; renderAll(); };
+byId('vid-aplus-price').oninput = e=>{ state.video.aplusPremiumVideo.price = +e.target.value; renderAll(); };
+byId('vid-normal-chk').onchange = e=>{ state.video.normalVideo.checked = e.target.checked; renderAll(); };
+byId('vid-normal-price').oninput = e=>{ state.video.normalVideo.price = +e.target.value; renderAll(); };
+
+function byId(x){ return document.getElementById(x); }
+
+/* ---------------------------------------------------------
+   HEADER META BINDINGS
+--------------------------------------------------------- */
+byId('toEmail').oninput = e=>{ state.meta.to = e.target.value; };
+byId('subjectInput').oninput = e=>{ state.meta.subject = e.target.value; };
+byId('senderName').oninput = e=>{ state.meta.sender = e.target.value; renderAll(true); };
+byId('paymentLink').oninput = e=>{ state.meta.paymentLink = e.target.value; renderAll(true); };
+state.meta.subject = byId('subjectInput').value;
+state.meta.sender = byId('senderName').value;
+
+/* ---------------------------------------------------------
+   RENDER: card totals + preview text
+--------------------------------------------------------- */
+function setCardTotal(id, val){
+  const card = document.querySelector(`.service-card[data-service="${id}"]`);
+  const el = card.querySelector('[data-role="total"]');
+  el.textContent = fmt(val);
+  el.classList.toggle('active', val>0 && state[id].enabled);
+}
+
+function buildEmailText(){
+  const lines = [];
+  lines.push('Dear Sir,');
+  lines.push('I hope this email finds you well.');
+  lines.push('Following our recent discussion, I am sharing the official scope of work, pricing structure, and timeline for the upcoming project. Please find the details summarized below:');
+  lines.push('');
+
+  const scopeItems = [];
+  if(state.infographics.enabled) scopeItems.push(`Creation of infographic images for ${state.infographics.asins||0} ASIN(s)`);
+  if(state.aplus.enabled) scopeItems.push('Design of A+ Content (Normal & Premium listings)');
+  if(state.brandStory.enabled) scopeItems.push('Design of Brand Story banners and tiles');
+  if(state.brandStore.enabled) scopeItems.push('Design of Brand Store banners and tiles');
+  if(state.mockup.enabled) scopeItems.push('Creation of product mockups and labels');
+  if(state.video.enabled) scopeItems.push('Production of listing/video services');
+
+  lines.push('Project Scope & Terms');
+  lines.push('Scope of Work: ' + (scopeItems.length ? scopeItems.join('; ') : '—'));
+  lines.push('Revisions: Up to 3 rounds of revisions maximum per image to ensure the output aligns with your requirements.');
+  lines.push('Delivery Timeline: Within 10 days from the date the advance payment is received.');
+  lines.push('');
+  lines.push('Commercial Summary');
+
+  if(state.infographics.enabled){
+    const s = state.infographics;
+    lines.push('');
+    lines.push('Infographics');
+    lines.push(`Cost per Infographics Image - ${fmt(s.price)}`);
+    lines.push(`Images per ASIN - ${s.imagesPerAsin||0}`);
+    lines.push(`Cost per ASIN - ${fmt((s.price||0)*(s.imagesPerAsin||0))}`);
+    lines.push(`Number of ASINs - ${s.asins||0}`);
+    lines.push(`Total Infographics Cost - ${fmt(calcInfographics())}`);
+  }
+  if(state.aplus.enabled){
+    const s = state.aplus;
+    lines.push('');
+    lines.push('A+ Content');
+    lines.push(`Normal A+ Listing - Qty ${s.normal.qty||0} x ${fmt(s.normal.price)} = ${fmt((s.normal.qty||0)*(s.normal.price||0))}`);
+    lines.push(`Premium A+ Listing - Qty ${s.premium.qty||0} x ${fmt(s.premium.price)} = ${fmt((s.premium.qty||0)*(s.premium.price||0))}`);
+    lines.push(`Total A+ Content Cost - ${fmt(calcAplus())}`);
+  }
+  if(state.brandStory.enabled){
+    const s = state.brandStory;
+    lines.push('');
+    lines.push('Brand Story');
+    lines.push(`No. of Banner - Qty ${s.banner.qty||0} x ${fmt(s.banner.price)} = ${fmt((s.banner.qty||0)*(s.banner.price||0))}`);
+    lines.push(`No. of Tile - Qty ${s.tile.qty||0} x ${fmt(s.tile.price)} = ${fmt((s.tile.qty||0)*(s.tile.price||0))}`);
+    lines.push(`Total Brand Story Cost - ${fmt(calcBrandStory())}`);
+  }
+  if(state.brandStore.enabled){
+    lines.push('');
+    lines.push('Brand Store');
+    state.brandStore.entries.forEach((e,i)=>{
+      lines.push(`Brand Store ${i+1} - Banner Qty ${e.banner.qty||0} x ${fmt(e.banner.price)} = ${fmt((e.banner.qty||0)*(e.banner.price||0))}; Tile Qty ${e.tile.qty||0} x ${fmt(e.tile.price)} = ${fmt((e.tile.qty||0)*(e.tile.price||0))}`);
+    });
+    lines.push(`Total Brand Store Cost - ${fmt(calcBrandStore())}`);
+  }
+  if(state.mockup.enabled){
+    const s = state.mockup;
+    lines.push('');
+    lines.push('Mockup & Labels');
+    lines.push(`No. of Mock - Qty ${s.mock.qty||0} x ${fmt(s.mock.price)} = ${fmt((s.mock.qty||0)*(s.mock.price||0))}`);
+    lines.push(`No. of Label - Qty ${s.label.qty||0} x ${fmt(s.label.price)} = ${fmt((s.label.qty||0)*(s.label.price||0))}`);
+    lines.push(`Total Mockup & Labels Cost - ${fmt(calcMockup())}`);
+  }
+  if(state.video.enabled){
+    const s = state.video;
+    lines.push('');
+    lines.push('Video Services');
+    if(s.brandStoreVideo.checked) lines.push(`Brand Store Video - ${fmt(s.brandStoreVideo.price)}`);
+    if(s.aplusPremiumVideo.checked) lines.push(`A+ Premium Listing Video Service - ${fmt(s.aplusPremiumVideo.price)}`);
+    if(s.normalVideo.checked) lines.push(`Normal Listing Video Service - ${fmt(s.normalVideo.price)}`);
+    lines.push(`Total Video Services Cost - ${fmt(calcVideo())}`);
+  }
+
+  const subtotal = grandSubtotal();
+  const gst = subtotal*0.18;
+  const grand = subtotal+gst;
+
+  lines.push('');
+  lines.push('----------------------------------------');
+  lines.push(`Subtotal - ${fmt(subtotal)}`);
+  lines.push(`18% GST - ${fmt(gst)}`);
+  lines.push(`Total Cost - ${fmt(grand)}`);
+  lines.push('----------------------------------------');
+  lines.push('');
+  lines.push(`Invoice & Payment Link - ${state.meta.paymentLink}`);
+  lines.push('I have attached the official invoice to this email for your review. You can securely initiate the payment using the link below:');
+  lines.push(state.meta.paymentLink);
+  lines.push('');
+  lines.push('Next Steps:');
+  lines.push('Once the payment is processed and you share the necessary product details, raw assets, and design guidelines, we will kick off the project immediately.');
+  lines.push('Please let me know if you have any questions or require any adjustments. Looking forward to working with you!');
+  lines.push('');
+  lines.push('Best regards,');
+  lines.push(state.meta.sender || 'Navus IT Services');
+
+  return lines.join('\n');
+}
+
+function renderAll(skipEntryRerender){
+  setCardTotal('infographics', calcInfographics());
+  setCardTotal('aplus', calcAplus());
+  setCardTotal('brandStory', calcBrandStory());
+  setCardTotal('brandStore', calcBrandStore());
+  setCardTotal('mockup', calcMockup());
+  setCardTotal('video', calcVideo());
+
+  if(!skipEntryRerender){
+    const overrideInput = byId('bs-total-override');
+    if(overrideInput && document.activeElement !== overrideInput){
+      overrideInput.placeholder = fmt(calcBrandStoreComputed());
+    }
+  }
+
+  const subtotal = grandSubtotal();
+  const grand = subtotal * 1.18;
+  byId('grandTotalTag').textContent = 'Total ' + fmt(grand);
+
+  byId('receiptPreview').textContent = buildEmailText();
+}
+
+/* ---------------------------------------------------------
+   SEND MAIL (Gmail compose)
+--------------------------------------------------------- */
+byId('sendBtn').addEventListener('click', ()=>{
+  const to = encodeURIComponent(state.meta.to || byId('toEmail').value || '');
+  const subject = encodeURIComponent(state.meta.subject || byId('subjectInput').value || '');
+  const body = encodeURIComponent(buildEmailText());
+  const url = `https://mail.google.com/mail/?view=cm&fs=1&to=${to}&su=${subject}&body=${body}`;
+  window.open(url, '_blank');
+});
+
+/* initial render */
+renderAll();
+</script>
+</body>
+</html>
